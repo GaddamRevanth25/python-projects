@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMS Spam Detector — NLP + SVM</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">⚙</span>
+        <span class="logo-text">SpamGuard</span>
+      </div>
+      <nav>
+        <span class="badge">SVM · Poly Kernel · TF-IDF</span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>SMS Spam Detection</h1>
+      <p class="hero-sub">Powered by NLP preprocessing + Support Vector Machine with Polynomial Kernel (degree=3)</p>
+    </section>
+
+    <!-- Pipeline visual -->
+    <section class="pipeline-section">
+      <div class="pipeline">
+        <div class="pipe-step" id="ps1">Raw SMS</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" id="ps2">Clean &amp; Stem</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" id="ps3">TF-IDF</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" id="ps4">Poly SVM</div>
+        <div class="pipe-arrow">→</div>
+        <div class="pipe-step" id="ps5">Predict</div>
+      </div>
+    </section>
+
+    <!-- Input -->
+    <section class="card input-card">
+      <label class="field-label">Enter SMS Message</label>
+      <textarea id="smsInput" rows="4" placeholder="Type or paste an SMS message to classify..."></textarea>
+
+      <div class="sample-label">Try an example:</div>
+      <div class="samples">
+        <button class="sample spam" onclick="setMsg('WINNER! You have been selected to receive a £900 prize reward! Call 09061743810 now!')">🚨 Prize scam</button>
+        <button class="sample spam" onclick="setMsg('URGENT! Your mobile account was awarded a £2000 bonus. Call 08718738001 to claim before midnight!')">🚨 Urgent offer</button>
+        <button class="sample spam" onclick="setMsg('Free entry in 2 a wkly comp to win FA Cup final tkts 21st May 2005. Text FA to 87121 to receive entry question')">🚨 Competition</button>
+        <button class="sample ham" onclick="setMsg('Hey, are you coming to dinner tonight? Mom made your favourite pasta!')">✅ Family msg</button>
+        <button class="sample ham" onclick="setMsg('Meeting moved to 3pm. Let me know if that works for you.')">✅ Work msg</button>
+        <button class="sample ham" onclick="setMsg('Don\'t forget to pick up milk on the way home. Thanks!')">✅ Reminder</button>
+      </div>
+
+      <button class="btn-analyze" id="analyzeBtn" onclick="analyze()">Analyze Message</button>
+    </section>
+
+    <!-- Result -->
+    <section class="card result-card" id="resultCard" style="display:none;">
+      <div class="result-header" id="resultHeader">
+        <div class="result-icon" id="resultIcon"></div>
+        <div>
+          <div class="result-title" id="resultTitle"></div>
+          <div class="result-sub" id="resultSub"></div>
+        </div>
+      </div>
+
+      <div class="prob-bars">
+        <div class="prob-row">
+          <span class="prob-label">Spam</span>
+          <div class="bar-bg"><div class="bar spam-bar" id="spamBar"></div></div>
+          <span class="prob-val" id="spamPct">0%</span>
+        </div>
+        <div class="prob-row">
+          <span class="prob-label">Ham</span>
+          <div class="bar-bg"><div class="bar ham-bar" id="hamBar"></div></div>
+          <span class="prob-val" id="hamPct">0%</span>
+        </div>
+      </div>
+
+      <div class="features-section">
+        <div class="feat-label">Top TF-IDF Features Detected</div>
+        <div class="features-list" id="featuresList"></div>
+      </div>
+
+      <div class="clean-text-box">
+        <div class="feat-label">Preprocessed Text (after stemming &amp; stop-word removal)</div>
+        <code id="cleanText"></code>
+      </div>
+    </section>
+
+    <!-- Stats section -->
+    <section class="stats-section">
+      <div class="stat-card">
+        <div class="stat-num">97%+</div>
+        <div class="stat-label">Accuracy</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">0.99</div>
+        <div class="stat-label">ROC-AUC</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">Poly-3</div>
+        <div class="stat-label">SVM Kernel</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">TF-IDF</div>
+        <div class="stat-label">Vectorizer</div>
+      </div>
+    </section>
+
+    <!-- Confusion matrix -->
+    <section class="card cm-card">
+      <h2 class="section-title">Model Evaluation</h2>
+      <p class="section-sub">Confusion matrix generated on 20% hold-out test set from UCI SMS Spam Collection.</p>
+      <img src="{{ url_for('static', filename='confusion_matrix.png') }}"
+           alt="Confusion Matrix"
+           class="cm-img"
+           onerror="this.style.display='none'; document.getElementById('cm-placeholder').style.display='block';" />
+      <div id="cm-placeholder" style="display:none; text-align:center; color:#888; padding:2rem 0;">
+        Run <code>python model/train_model.py</code> to generate the confusion matrix.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>SMS Spam Detection · NLP + SVM (Polynomial Kernel) · UCI Kaggle Dataset · Deployed on AWS EC2</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
